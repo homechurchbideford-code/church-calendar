@@ -55,27 +55,15 @@
   <img src="logo.png">
   Home Church Bideford Calendar
 </header>
-  <div class="container">
-  <input 
-    type="text" 
-    id="searchInput" 
-    placeholder="Search events, venues, months…" 
-    style="width:100%; padding:10px 12px; border-radius:10px; border:1px solid #ccc; margin-bottom:12px; font-size:1em;"
-  />
-</div>filterf
-
-<div class="container" id="events">
-  <div class="loading">Loading events…</div>
-</div>
-
+  <div class="container" id="events">
+    <div class="loading">Loading events…</div>
+  </div>
 
   <script>
     const CALENDAR_ID = "homechurchbideford@gmail.com";
     const API_KEY = "AIzaSyBoiqFurCcpb7b1l7zs9n0UPQmT-ibqir4";
 
     const eventsDiv = document.getElementById('events');
-	let allEvents = [];
-
 
     function formatDate(dateStr) {
       const date = new Date(dateStr);
@@ -153,9 +141,10 @@
           return;
         }
 
-        allEvents = data.items;
-renderEvents(allEvents);
-
+        data.items.forEach(event => {
+  const start = event.start?.dateTime || event.start?.date;
+  const div = document.createElement('div');
+  div.className = 'event';
 
   const location = event.location || '';
   const description = event.description || '';
@@ -193,82 +182,8 @@ renderEvents(allEvents);
         renderError('Error loading events.', err.message || 'Check your Calendar ID and API key.');
       }
     }
-function renderEvents(events) {
-  eventsDiv.innerHTML = '';
 
-  if (!events || events.length === 0) {
-    eventsDiv.innerHTML = "<div class='loading'>No matching events</div>";
-    return;
-  }
-
-  events.forEach(event => {
-    const start = event.start?.dateTime || event.start?.date;
-    const div = document.createElement('div');
-    div.className = 'event';
-
-    const location = event.location || '';
-    const description = event.description || '';
-
-    const zoomRegex = /(https?:\/\/[^\s]*zoom\.us\/[^\s]+|zoommtg:\/\/[^\s]+)/i;
-    const urlRegex = /(https?:\/\/[^\s]+)/i;
-
-    let venueHtml = '';
-
-    if (location) {
-      const zoomMatch = location.match(zoomRegex);
-      const urlMatch = location.match(urlRegex);
-
-      if (zoomMatch) {
-        venueHtml = `🎥 <a href="${zoomMatch[0]}" target="_blank">Join Zoom Meeting</a>`;
-      } else if (urlMatch) {
-        venueHtml = `🔗 <a href="${urlMatch[0]}" target="_blank">Open Link</a>`;
-      } else {
-        venueHtml = `📍 <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}" target="_blank">${location}</a>`;
-      }
-    }
-
-    div.innerHTML = `
-      <div class="event-title">${event.summary || 'Untitled Event'}</div>
-      <div class="event-time">${formatDate(start)}</div>
-      ${venueHtml ? `<div class="event-venue">${venueHtml}</div>` : ''}
-      ${description ? `<div class="event-description">${description.replace(/\n/g,'<br>')}</div>` : ''}
-    `;
-
-    eventsDiv.appendChild(div);
-  });
-}
-
-const searchInput = document.getElementById('searchInput');
-
-searchInput.addEventListener('input', () => {
-  const term = searchInput.value.toLowerCase();
-
-  const filtered = allEvents.filter(event => {
-    const title = (event.summary || '').toLowerCase();
-    const location = (event.location || '').toLowerCase();
-    const description = (event.description || '').toLowerCase();
-
-    const start = event.start?.dateTime || event.start?.date || '';
-    let month = '';
-    if (start) {
-      const d = new Date(start);
-      if (!isNaN(d)) {
-        month = d.toLocaleString(undefined, { month: 'long' }).toLowerCase();
-      }
-    }
-
-    return (
-      title.includes(term) ||
-      location.includes(term) ||
-      description.includes(term) ||
-      month.includes(term)
-    );
-  });
-
-  renderEvents(filtered);
-});
-fetchEvents();
-
+    fetchEvents();
   </script>
 </body>
 </html>
